@@ -31,10 +31,8 @@ Belum ada pengaturan bawaan di dashboard 9Router untuk mematikan efek ini. Akiba
 ## Cara Pakai
 
 ### Prasyarat
-- OS Windows dengan **9Router** dan **Node.js** terpasang.
-- Secara default, script mengarah ke instalasi FlyEnv:
-  `%ProgramFiles%\FlyEnv-Data\env\node\node_modules\9router\app\.next-cli-build\static\css`
-  *(Jika 9Router Anda terpasang di lokasi npm global lain, ubah variabel `CSS_DIR` dan `NODE_DIR` di awal file `.cmd`.)*
+- OS Windows dengan **9Router** (terpasang secara global via npm) dan **Node.js**.
+- Script mendeteksi lokasi **Node.js** dan folder CSS **9Router** secara otomatis melalui `npm root -g`, `PATH`, serta lokasi standar Windows (`%ProgramFiles%\FlyEnv-Data\env\node`, `%APPDATA%\npm`, dan `%ProgramFiles%\nodejs`).
 
 ### 1. Menonaktifkan Liquid Glass
 1. Jalankan **`9router-disable-liquid-glass.cmd`** *(klik kanan → **Run as administrator** jika folder `Program Files` memerlukan izin tulis)*.

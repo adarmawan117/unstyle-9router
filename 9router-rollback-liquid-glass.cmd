@@ -1,17 +1,26 @@
 @echo off
 setlocal
 
-set "CSS_DIR=%ProgramFiles%\FlyEnv-Data\env\node\node_modules\9router\app\.next-cli-build\static\css"
-set "NODE_DIR=%ProgramFiles%\FlyEnv-Data\env\node"
-if exist "%NODE_DIR%\node.exe" set "PATH=%NODE_DIR%;%PATH%"
-set "NODE_EXE=%NODE_DIR%\node.exe"
-if not exist "%NODE_EXE%" set "NODE_EXE=node"
+set "NODE_EXE="
+for /f "delims=" %%N in ('where node 2^>nul') do if not defined NODE_EXE set "NODE_EXE=%%N"
+if not defined NODE_EXE if exist "%ProgramFiles%\FlyEnv-Data\env\node\node.exe" set "NODE_EXE=%ProgramFiles%\FlyEnv-Data\env\node\node.exe"
+if not defined NODE_EXE if exist "%ProgramFiles%\nodejs\node.exe" set "NODE_EXE=%ProgramFiles%\nodejs\node.exe"
+if not defined NODE_EXE goto :missing_node
+
+for %%I in ("%NODE_EXE%") do set "PATH=%%~dpI;%PATH%"
+
+set "CSS_DIR="
+for /f "delims=" %%R in ('call npm root -g 2^>nul') do if not defined CSS_DIR if exist "%%R\9router\app\.next-cli-build\static\css" set "CSS_DIR=%%R\9router\app\.next-cli-build\static\css"
+if not defined CSS_DIR if exist "%ProgramFiles%\FlyEnv-Data\env\node\node_modules\9router\app\.next-cli-build\static\css" set "CSS_DIR=%ProgramFiles%\FlyEnv-Data\env\node\node_modules\9router\app\.next-cli-build\static\css"
+if not defined CSS_DIR if exist "%APPDATA%\npm\node_modules\9router\app\.next-cli-build\static\css" set "CSS_DIR=%APPDATA%\npm\node_modules\9router\app\.next-cli-build\static\css"
+if not defined CSS_DIR if exist "%LOCALAPPDATA%\Programs\nodejs\node_modules\9router\app\.next-cli-build\static\css" set "CSS_DIR=%LOCALAPPDATA%\Programs\nodejs\node_modules\9router\app\.next-cli-build\static\css"
 
 echo ==================================================
 echo  9Router Rollback: Kembalikan UI Liquid Glass Asli
 echo ==================================================
 echo.
 
+if not defined CSS_DIR goto :missing_dir
 if not exist "%CSS_DIR%" goto :missing_dir
 
 echo [1/2] Mencari file CSS utama 9router...
@@ -46,9 +55,14 @@ echo.
 if not "%~1"=="--nopause" pause
 exit /b 0
 
+:missing_node
+echo [ERROR] Node.js tidak ditemukan di PATH maupun lokasi standar Windows.
+if not "%~1"=="--nopause" pause
+exit /b 1
+
 :missing_dir
-echo [ERROR] Folder CSS 9router tidak ditemukan:
-echo %CSS_DIR%
+echo [ERROR] Folder CSS 9router tidak ditemukan secara otomatis.
+echo Pastikan 9router sudah terpasang secara global via npm.
 if not "%~1"=="--nopause" pause
 exit /b 1
 
